@@ -6,9 +6,6 @@ from redis import Redis, RedisError
 
 app = Flask(__name__)
 
-# Configuration comes from environment variables (ConfigMap / Secret in Kubernetes).
-# REDIS_PORT_NUMBER avoids a clash: Kubernetes sets REDIS_PORT=tcp://... automatically
-# when a Service is named "redis".
 db = Redis(
     host=os.getenv("REDIS_HOST", "localhost"),
     port=int(os.getenv("REDIS_PORT_NUMBER", "6379")),
@@ -17,22 +14,22 @@ db = Redis(
     socket_connect_timeout=2,
     socket_timeout=2,
 )
-APP_TITLE = os.getenv("APP_TITLE", "Task Tracker")
+APP_TITLE = os.getenv("APP_TITLE", "Saffron Lane")
+PRODUCTS = {"Headphones 🎧": 2499, "Smart watch ⌚": 3999, "Sneakers 👟": 1899, "Backpack 🎒": 1499}
 
 
 @app.get("/")
 def index():
-    tasks = db.hgetall("tasks")
-    ordered = sorted(tasks.items(), key=lambda item: int(item[0]))
-    return render_template(
-        "index.html", title=APP_TITLE, tasks=ordered, pod=socket.gethostname()
-    )
+    tasks = sorted(db.hgetall("tasks").items(), key=lambda t: int(t[0]))
+    total = sum(PRODUCTS.get(name, 0) for _, name in tasks)
+    return render_template("index.html", title=APP_TITLE, tasks=tasks, total=total,
+                           products=PRODUCTS, pod=socket.gethostname())
 
 
 @app.post("/add")
 def add():
-    text = request.form.get("text", "").strip()[:200]
-    if text:
+    text = request.form.get("text", "")
+    if text in PRODUCTS:
         db.hset("tasks", db.incr("task_id"), text)
     return redirect(url_for("index"))
 
@@ -45,13 +42,11 @@ def delete(task_id):
 
 @app.get("/healthz")
 def healthz():
-    """Liveness probe: is the web process running?"""
     return {"status": "ok"}
 
 
 @app.get("/readyz")
 def readyz():
-    """Readiness probe: can this pod reach Redis?"""
     try:
         db.ping()
     except RedisError:
@@ -66,4 +61,3 @@ def redis_down(_error):
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000)
-
