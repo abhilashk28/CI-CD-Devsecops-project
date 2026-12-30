@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }}</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { font: 1rem/1.5 system-ui, sans-serif; max-width: 34rem; margin: 3rem auto; padding: 0 1rem; }
+    h1 { border-bottom: 4px solid #326ce5; padding-bottom: .4rem; }
+    form.add, li { display: flex; gap: .5rem; }
+    input { flex: 1; padding: .5rem; font: inherit; }
+    button { padding: .4rem .9rem; font: inherit; cursor: pointer; }
+    ul { list-style: none; padding: 0; }
+    li { justify-content: space-between; align-items: center; padding: .6rem 0; border-bottom: 1px solid #8884; }
+    li span { overflow-wrap: anywhere; }
+    footer { margin-top: 2rem; opacity: .7; }
+  </style>
+</head>
+<body>
+  <h1>{{ title }}</h1>
+  <form class="add" method="post" action="{{ url_for('add') }}">
+    <input name="text" placeholder="What needs doing?" aria-label="New task" maxlength="200" required>
+    <button>Add task</button>
+  </form>
+  <ul>
+    {% for id, text in tasks %}
+    <li>
+      <span>{{ text }}</span>
+      <form method="post" action="{{ url_for('delete', task_id=id) }}"><button>Delete</button></form>
+    </li>
+    {% else %}
+    <li>No tasks yet. Add your first one above.</li>
+    {% endfor %}
+  </ul>
+  <footer>Served by pod: {{ pod }}</footer>
+</body>
+</html>
+
