@@ -5,35 +5,37 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ title }}</title>
   <style>
-    :root { color-scheme: light dark; }
-    body { font: 1rem/1.5 system-ui, sans-serif; max-width: 34rem; margin: 3rem auto; padding: 0 1rem; }
-    h1 { border-bottom: 4px solid #326ce5; padding-bottom: .4rem; }
-    form.add, li { display: flex; gap: .5rem; }
-    input { flex: 1; padding: .5rem; font: inherit; }
-    button { padding: .4rem .9rem; font: inherit; cursor: pointer; }
-    ul { list-style: none; padding: 0; }
-    li { justify-content: space-between; align-items: center; padding: .6rem 0; border-bottom: 1px solid #8884; }
-    li span { overflow-wrap: anywhere; }
-    footer { margin-top: 2rem; opacity: .7; }
+    body { font-family:system-ui,sans-serif; max-width:40rem; margin:2rem auto; padding:0 1rem; background:#fbf9fe; color:#2a1845; }
+    h1 { background:#ffb000; padding:1.5rem; border-radius:1rem; }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+    .card { background:#fff; border:1px solid #ddd; border-radius:1rem; padding:1rem; text-align:center; }
+    button { background:#2a1845; color:#fff; border:0; border-radius:2rem; padding:.4rem 1rem; cursor:pointer; }
+    li { margin:.5rem 0; }
   </style>
 </head>
 <body>
   <h1>{{ title }}</h1>
-  <form class="add" method="post" action="{{ url_for('add') }}">
-    <input name="text" placeholder="What needs doing?" aria-label="New task" maxlength="200" required>
-    <button>Add task</button>
-  </form>
+  <div class="grid">
+    {% for name, price in products.items() %}
+    <form class="card" method="post" action="{{ url_for('add') }}">
+      <h3>{{ name }}</h3>
+      <p>₹{{ price }}</p>
+      <input type="hidden" name="text" value="{{ name }}">
+      <button>Add to cart</button>
+    </form>
+    {% endfor %}
+  </div>
+  <h2>Your cart</h2>
   <ul>
-    {% for id, text in tasks %}
-    <li>
-      <span>{{ text }}</span>
-      <form method="post" action="{{ url_for('delete', task_id=id) }}"><button>Delete</button></form>
+    {% for id, name in tasks %}
+    <li>{{ name }}
+      <form method="post" action="{{ url_for('delete', task_id=id) }}" style="display:inline"><button>Remove</button></form>
     </li>
     {% else %}
-    <li>No tasks yet. Add your first one above.</li>
+    <li>Your cart is empty.</li>
     {% endfor %}
   </ul>
-  <footer>Served by pod: {{ pod }}</footer>
+  <h3>Total: ₹{{ total }}</h3>
+  <p>Served by pod: {{ pod }}</p>
 </body>
 </html>
-
