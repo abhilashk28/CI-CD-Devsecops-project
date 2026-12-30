@@ -27,7 +27,7 @@ pipeline {
                 }
             }
         }
-        stage('Code Build') {
+        stage('Build Code') {
             steps {
                 sh """
                     sed -i 's/version = "1.0.0"/version = "1.0.${BUILD_NUMBER}"/' pyproject.toml
@@ -47,29 +47,29 @@ pipeline {
                 )]) {
                     sh '''
                         . .venv/bin/activate
-                        twine upload --verbose --repository-url http://34.239.177.235:8081/repository/Pythonproject/ dist/*
+                        twine upload --verbose --repository-url http://localhost:8081/repository/Pythonproject/ dist/*
                     '''
                 }
             }
         }
-        stage ('Image Building') {
+        stage ('Build Image') {
             steps {
-                sh 'docker build -t kothagattuabhilash/pythonproject:app .'
-                sh 'docker build -t kothagattuabhilash/pythonproject:db ./redis'
+                sh 'docker build -t kothagattuabhilash/pythonproject:app-$BUILD_NUMBER .'
+                sh 'docker build -t kothagattuabhilash/pythonproject:db-$BUILD_NUMBER ./redis'
             }
         }
         stage ('Image Security Scan') {
             steps {
-                sh 'trivy image kothagattuabhilash/pythonproject:app'
-                sh 'trivy image kothagattuabhilash/pythonproject:db'
+                sh 'trivy image --severity CRITICAL --ignore-unfixed --exit-code 1 kothagattuabhilash/pythonproject:app-$BUILD_NUMBER'
+                sh 'trivy image --severity CRITICAL --ignore-unfixed --exit-code 1 kothagattuabhilash/pythonproject:db-$BUILD_NUMBER'
             }
         }
         stage ('Pushing to Registry') {
             steps {
                 script {
                     withDockerRegistry(credentialsId: 'dockerhub-id') {
-                        sh 'docker push kothagattuabhilash/pythonproject:app'
-                        sh 'docker push kothagattuabhilash/pythonproject:db'
+                        sh 'docker push kothagattuabhilash/pythonproject:app-$BUILD_NUMBER'
+                        sh 'docker push kothagattuabhilash/pythonproject:db-$BUILD_NUMBER'
                     }
                 }
             }
