@@ -1,0 +1,94 @@
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name : dbdeployment
+  namespace: dev
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: db
+  template:
+    metadata:
+      labels:
+        app: db
+    spec:
+      imagePullSecrets:
+        - name: dockerhubsecret
+      containers:
+        - name: dbcontainer
+          image: kothagattuabhilash/pythonproject:db
+          ports:
+            - containerPort: 6379 
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
+          readinessProbe:
+              exec:
+                command: ["redis-cli", "ping"]
+              initialDelaySeconds: 5
+              periodSeconds: 10
+          livenessProbe:
+              tcpSocket:
+                port: 6379
+              initialDelaySeconds: 15
+              periodSeconds: 20
+
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: appdeployment
+  namespace: dev
+spec:
+  selector:
+    matchLabels:
+      app: python
+  template:
+    metadata:
+      labels:
+        app: python
+    spec:
+      imagePullSecrets:
+        - name : dockerhubsecret
+      containers:
+        - name: appcontainer
+          image: kothagattuabhilash/pythonproject:app
+          ports:
+            - containerPort: 5000
+          env:
+            - name: REDIS_HOST
+              value: redis
+          resources:
+            requests:
+              cpu: 100m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 5000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 5000
+            initialDelaySeconds: 15
+            periodSeconds: 20
+
+
+
+
+      
+
+        
+
