@@ -1,4 +1,4 @@
-Kubernetes Task Tracker
+Python Kubernetes Project.
 A Flask web app that stores tasks in Redis, built to practise containers and Kubernetes.
 Configuration
 Variable	Default	Purpose
