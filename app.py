@@ -14,7 +14,7 @@ db = Redis(
     socket_connect_timeout=2,
     socket_timeout=2,
 )
-APP_TITLE = os.getenv("APP_TITLE", "Task Tracker")
+APP_TITLE = os.getenv("APP_TITLE", "Abhilash Store")
 PRODUCTS = {"WiredHeadphones 🎧": 2499, "Smart watch ⌚": 3999, "Sneakers 👟": 1899, "Backpack 🎒": 1499}
 
 
