@@ -27,6 +27,20 @@ pipeline {
                 }
             }
         }
+        stage ('Quality Gate') {
+            steps {
+                timeout(time: 5, unit: 'MINUTES') {
+                    script {
+                        def qg = waitForQualityGate()
+                        echo "SonarQube Quality Gate Status: ${qg.status}"
+                        if (qg.status != 'OK') {
+                            error "Quality Gate Failed! Stopping Pipeline."
+                        }
+                        echo "Quality Gate Passed!"
+                    }
+                }
+            }
+        }
         
         stage('Build Code') {
             steps {
@@ -83,6 +97,7 @@ pipeline {
                      appcontainer=kothagattuabhilash/pythonproject:app-${BUILD_NUMBER} \
                      -n dev
                      kubectl rollout status deployment/appdeployment -n dev
+                     kubectl rollout status statefulset/dbdeployment -n dev
                     ''' 
                 }
             }
