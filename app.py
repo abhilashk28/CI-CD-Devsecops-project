@@ -15,7 +15,7 @@ db = Redis(
     socket_timeout=2,
 )
 APP_TITLE = os.getenv("APP_TITLE", "Task Tracker")
-PRODUCTS = {"Headphones 🎧": 2499, "Smart watch ⌚": 3999, "Sneakers 👟": 1899, "Backpack 🎒": 1499}
+PRODUCTS = {"WiredHeadphones 🎧": 2499, "Smart watch ⌚": 3999, "Sneakers 👟": 1899, "Backpack 🎒": 1499}
 
 
 @app.get("/")
