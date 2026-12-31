@@ -14,6 +14,7 @@ spec:
       labels:
         app: db
     spec:
+      automountServiceAccountToken: false
       imagePullSecrets:
         - name: dockerhubsecret
       containers:
@@ -56,6 +57,7 @@ spec:
       labels:
         app: python
     spec:
+      automountServiceAccountToken: false
       imagePullSecrets:
         - name : dockerhubsecret
       containers:
