@@ -134,9 +134,9 @@ This separates continuous integration from continuous deployment.
 ### Clone the repository
 
 ```bash
-git clone https://github.com/abhilashk28/Python-Kuberbnetes-Project-.git
+git clone https://github.com/abhilashk28/CI-CD-Devsecops-project
 
-cd Python-Kuberbnetes-Project-
+cd CI-CD-Devsecops-project
 ```
 
 ### Create a virtual environment
