@@ -196,10 +196,7 @@ Through this project, I gained practical experience in:
 - Implementing GitOps concepts using Argo CD.
 - Managing application configurations and deployment manifests.
 
-## Repository
 
-**GitHub:**  
-https://github.com/abhilashk28/Python-Kuberbnetes-Project-
 
 ## Author
 
