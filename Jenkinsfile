@@ -27,6 +27,7 @@ pipeline {
                 }
             }
         }
+        
         stage('Build Code') {
             steps {
                 sh """
@@ -54,26 +55,37 @@ pipeline {
         }
         stage ('Build Image') {
             steps {
-                sh 'docker build -t kothagattuabhilash/pythonproject:app-$BUILD_NUMBER .'
-                sh 'docker build -t kothagattuabhilash/pythonproject:db-$BUILD_NUMBER ./redis'
+                sh 'docker build -t kothagattuabhilash/pythonproject:app-${BUILD_NUMBER} .'
+                sh 'docker build -t kothagattuabhilash/pythonproject:db-${BUILD_NUMBER} ./redis'
             }
         }
         stage ('Image Security Scan') {
             steps {
-                sh 'trivy image --severity CRITICAL --ignore-unfixed --exit-code 1 kothagattuabhilash/pythonproject:app-$BUILD_NUMBER'
-                sh 'trivy image --severity CRITICAL --ignore-unfixed --exit-code 1 kothagattuabhilash/pythonproject:db-$BUILD_NUMBER'
+                sh 'trivy image --severity CRITICAL --ignore-unfixed --exit-code 1 kothagattuabhilash/pythonproject:app-${BUILD_NUMBER}'
+                sh 'trivy image --severity CRITICAL --ignore-unfixed --exit-code 1 kothagattuabhilash/pythonproject:db-${BUILD_NUMBER}'
             }
         }
         stage ('Pushing to Registry') {
             steps {
                 script {
                     withDockerRegistry(credentialsId: 'dockerhub-id') {
-                        sh 'docker push kothagattuabhilash/pythonproject:app-$BUILD_NUMBER'
-                        sh 'docker push kothagattuabhilash/pythonproject:db-$BUILD_NUMBER'
+                        sh 'docker push kothagattuabhilash/pythonproject:app-${BUILD_NUMBER}'
+                        sh 'docker push kothagattuabhilash/pythonproject:db-${BUILD_NUMBER}'
                     }
                 }
             }
         }
-
+        stage ('Deploy to EKS') {
+            steps {
+                withKubeConfig(caCertificate: '', clusterName: 'ekscluster', contextName: '', credentialsId: 'k8s-token', namespace: 'dev', restrictKubeConfigAccess: false, serverUrl: 'https://A14EF26F71B5AA60CEF0A9E9247D06B2.yl4.us-east-1.eks.amazonaws.com'){
+                    sh '''
+                     kubectl set image deployment/appdeployment \
+                     appcontainer=kothagattuabhilash/pythonproject:app-${BUILD_NUMBER} \
+                     -n dev
+                     kubectl rollout status deployment/appdeployment -n dev
+                    ''' 
+                }
+            }
+        }
     }
 }
