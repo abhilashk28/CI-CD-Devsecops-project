@@ -26,9 +26,11 @@ spec:
             requests:
               cpu: 100m
               memory: 128Mi
+              ephemeral-storage: "256Mi"
             limits:
               cpu: 250m
               memory: 256Mi
+              ephemeral-storage: "1Gi"
           readinessProbe:
               exec:
                 command: ["redis-cli", "ping"]
@@ -72,9 +74,11 @@ spec:
             requests:
               cpu: 100m
               memory: 64Mi
+              ephemeral-storage: "256Mi"
             limits:
               cpu: 250m
               memory: 128Mi
+              ephemeral-storage: "1Gi"
           readinessProbe:
             httpGet:
               path: /readyz
